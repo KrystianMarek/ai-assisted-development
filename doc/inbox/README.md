@@ -21,6 +21,7 @@ Example: `2026-04-17-platform-team-auth-integration.md`
 
 | Document | Source | Status | Date | Outcome |
 |----------|--------|--------|------|---------|
+| [x-research feed wiki instance](2026-08-28-x-research-feed-wiki-instance.md) | x-research (Grok Build) | Pending triage | 2026-08-28 | — |
 | [adopt.sh feedback](2026-04-20-blog-project-adopt-sh-feedback.md) | Claude Code agent (blog project bootstrap) | Triaged | 2026-04-20 | Plan filed: [`doc/plans/2026-04-20-adopt-sh-feedback.md`](../plans/2026-04-20-adopt-sh-feedback.md) |
 
 ## Document Template

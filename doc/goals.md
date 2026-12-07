@@ -19,15 +19,18 @@ The durable direction — rarely changes.
 ## Current cycle (short horizon)
 
 Concrete goals for the active cycle. Cross-link to [plans](plans/README.md) and
-`bd` (`ai-assisted-development-llmwiki`).
+`bd`.
 
-- [ ] Complete the LLM Wiki migration (epic `ai-assisted-development-llmwiki`):
-      overview/index/log/goals/status, `sources/` + `considerations/`, lint
-      runbook, cross-linking, README refresh.
-- [ ] First clean `wiki-lint` pass with no orphan pages.
+- [ ] Triage [2026-08-28-x-research-feed-wiki-instance.md](inbox/2026-08-28-x-research-feed-wiki-instance.md) (feed-wiki + inbox-fanout conventions, `zk` vs Obsidian references).
+- [ ] Review and prioritize [2026-09-28-log-external-hygiene.md](plans/2026-09-28-log-external-hygiene.md).
 
 ## Achieved
 
+- [x] First clean [wiki-lint](runbooks/wiki-lint.md) pass (`25` pages, `0` broken links, `0` orphans) and Dolt schema migration (`1.0.4 → 1.3.4`).
+- [x] Explicit allowlist export (`template-manifest.txt`), clean downstream index scaffolds, and read-only `--ref` / `--render-only` / `--diff` in `adopt.sh` ([2026-12-07-allowlist-base-export.md](plans/2026-12-07-allowlist-base-export.md)).
+- [x] Complete the LLM Wiki migration (epic `ai-assisted-development-llmwiki`, 11/11):
+      overview/index/log/goals/status, `sources/` + `considerations/`, lint
+      runbook, cross-linking, README refresh.
 - [x] Template baseline tagged `v0.0.1` (docs tree, `AGENTS.md`, `bd` wiring,
       pre-commit gates, `adopt.sh`).
 
