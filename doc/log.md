@@ -15,6 +15,10 @@ Quick timeline: `grep "^## \[" doc/log.md | head -10`
 
 ---
 
+## [2026-12-07] progress | Allowlist base export and read-only render/diff in adopt.sh
+
+Switched `adopt.sh` from a blocklist (`TEMPLATE_EXCLUDE_PATHS`) to an explicit `template-manifest.txt` allowlist, added clean downstream index scaffolds under `scaffold/doc/{plans,development,inbox}/README.md` (zero broken links in adopted repos), and separated read-only `--render-only`, `--diff`, `--ref`, and `--dry-run` from `.git`/`pre-commit`/`bd` provisioning. Plan: [2026-12-07-allowlist-base-export.md](plans/2026-12-07-allowlist-base-export.md).
+
 ## [2026-07-10] progress | LLM Wiki migration complete
 
 Epic `ai-assisted-development-llmwiki` closed (11/11 tickets). `doc/` is now a
