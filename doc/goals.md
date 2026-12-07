@@ -21,7 +21,6 @@ The durable direction — rarely changes.
 Concrete goals for the active cycle. Cross-link to [plans](plans/README.md) and
 `bd`.
 
-- [ ] Triage [2026-08-28-x-research-feed-wiki-instance.md](inbox/2026-08-28-x-research-feed-wiki-instance.md) (feed-wiki + inbox-fanout conventions, `zk` vs Obsidian references).
 - [ ] Review and prioritize [2026-09-28-log-external-hygiene.md](plans/2026-09-28-log-external-hygiene.md).
 
 ## Achieved

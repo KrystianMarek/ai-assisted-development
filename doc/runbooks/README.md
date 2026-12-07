@@ -6,7 +6,7 @@ These are living documents — update them when configuration changes.
 
 ## Naming Convention
 
-`<procedure-name>.md` — descriptive kebab-case (e.g., `deploy-production.yml`, `rotate-secrets.md`, `db-restore.md`).
+`<procedure-name>.md` — descriptive kebab-case (e.g., `deploy-production.md`, `rotate-secrets.md`, `db-restore.md`).
 
 ## Index
 

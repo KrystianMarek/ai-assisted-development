@@ -2,7 +2,7 @@
 
 Product ideas, future concepts, and innovation sketches that are not yet committed to a plan.
 
-Documents here are exploratory — they may inform future plans in `../plans/`, or be archived if the direction changes.
+Documents here are exploratory — they may inform future plans in `doc/plans/`, or be archived if the direction changes.
 
 ## Naming Convention
 

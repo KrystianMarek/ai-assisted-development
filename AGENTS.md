@@ -8,7 +8,7 @@ This file provides guidance to any agent working in this repository — Claude C
 
 ## ⏱️ Project Initialization Checklist — REMOVE THIS SECTION AFTER COMPLETION
 
-> **Shortcut:** from a checkout of this template, run `./adopt.sh --target /path/to/your/repo` to automate steps 1–5 below. Steps 6 (Project Overview, Dev Conventions, delete this checklist) are still manual. The manual walkthrough remains authoritative if anything in `adopt.sh` fails.
+> **Shortcut:** from a checkout of this template, run `./adopt.sh --target <target-repo>` to automate steps 1–5 below. Steps 6 (Project Overview, Dev Conventions, delete this checklist) are still manual. The manual walkthrough remains authoritative if anything in `adopt.sh` fails.
 
 This section is **temporal**: it runs once, when the project is first cloned or scaffolded from this template. Work through it with the user, tick each box, and **delete this whole section from AGENTS.md** when finished so it does not nag every subsequent session.
 
@@ -233,7 +233,7 @@ This repository's `doc/` tree is maintained as a **development-focused LLM Wiki*
 ### index.md and log.md
 
 - **`doc/index.md`** is content-oriented: a catalog of every wiki page with a one-line summary, organized by category. Update it on every ingest. Agents read it *first* when answering queries.
-- **`doc/log.md`** is chronological and append-only. Each entry starts with a consistent prefix — `## [YYYY-MM-DD] <type> | <title>` (types: `ingest`, `decision`, `progress`, `lint`) — so `grep "^## \[" doc/log.md | tail -5` yields a timeline.
+- **`doc/log.md`** is chronological and append-only. Each entry starts with a consistent prefix — `## [YYYY-MM-DD] <type> | <title>` (types: `ingest`, `decision`, `progress`, `lint`) — so `grep "^## \[" doc/log.md | head -5` yields a timeline.
 
 ### Cross-linking discipline
 

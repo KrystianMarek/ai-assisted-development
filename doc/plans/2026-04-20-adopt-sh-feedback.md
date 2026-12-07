@@ -8,7 +8,7 @@
 
 **Tech Stack:** Bash 4+, `git archive | tar`, `pre-commit`, `bd` (beads), markdown.
 
-**Source feedback doc:** `doc/inbox/2026-04-20-blog-project-adopt-sh-feedback.md`
+**Source feedback doc:** `doc/inbox/2026-04-20-blog-project-adopt-sh-feedback.md` (archived after merge)
 
 ---
 
@@ -94,8 +94,8 @@ main() {
 Run:
 
 ```bash
-cd /tmp && rm -rf adopt-p1-ok && mkdir adopt-p1-ok && cd adopt-p1-ok && git init -q
-/home/krystian/Development/ai-assisted-development/adopt.sh --target "$PWD" --dry-run
+WORKDIR="$(mktemp -d)" && git -C "$WORKDIR" init -q
+./adopt.sh --target "$WORKDIR" --dry-run
 ```
 
 Expected: script prints `DRY:` lines and exits 0. No writability error.
@@ -105,12 +105,12 @@ Expected: script prints `DRY:` lines and exits 0. No writability error.
 Run:
 
 ```bash
-cd /tmp && rm -rf adopt-p1-ro && mkdir adopt-p1-ro && cd adopt-p1-ro && git init -q
-chmod 555 .git/hooks
+WORKDIR="$(mktemp -d)" && git -C "$WORKDIR" init -q
+chmod 555 "$WORKDIR/.git/hooks"
 set +e
-/home/krystian/Development/ai-assisted-development/adopt.sh --target "$PWD"
+./adopt.sh --target "$WORKDIR"
 rc=$?
-chmod 755 .git/hooks
+chmod 755 "$WORKDIR/.git/hooks"
 set -e
 echo "exit code: $rc"
 ```
@@ -153,8 +153,8 @@ to:
 Run:
 
 ```bash
-cd /tmp && rm -rf adopt-p1-verbose && mkdir adopt-p1-verbose && cd adopt-p1-verbose && git init -q
-/home/krystian/Development/ai-assisted-development/adopt.sh --target "$PWD" 2>&1 | tail -20
+WORKDIR="$(mktemp -d)" && git -C "$WORKDIR" init -q
+./adopt.sh --target "$WORKDIR" 2>&1 | tail -20
 ```
 
 Expected: one-line `pre-commit installed at .git/hooks/pre-commit` is now visible. No regressions.
@@ -221,10 +221,10 @@ copy_template_files() {
 Run:
 
 ```bash
-cd /tmp && rm -rf adopt-p3 && mkdir adopt-p3 && cd adopt-p3 && git init -q
-/home/krystian/Development/ai-assisted-development/adopt.sh --target "$PWD"
+WORKDIR="$(mktemp -d)" && git -C "$WORKDIR" init -q
+./adopt.sh --target "$WORKDIR"
 for f in adopt.sh test/smoke-adopt.sh doc/development/adopting-with-script.md doc/plans/2026-04-17-adopt-script.md; do
-  if [[ -e "$PWD/$f" ]]; then echo "LEAKED: $f"; else echo "excluded OK: $f"; fi
+  if [[ -e "$WORKDIR/$f" ]]; then echo "LEAKED: $f"; else echo "excluded OK: $f"; fi
 done
 ```
 
@@ -232,14 +232,14 @@ Expected: all four listed as `excluded OK`.
 
 - [ ] **Step 3: Verify essential skeleton still arrives**
 
-Run (in the same `/tmp/adopt-p3`):
+Run (in the same `$WORKDIR`):
 
 ```bash
 for f in AGENTS.md CLAUDE.md .pre-commit-config.yaml .claude/settings.json \
          doc/plans/README.md doc/inbox/README.md doc/architecture/README.md \
          doc/benchmarks/README.md doc/decisions/README.md doc/development/README.md \
          doc/guidance/README.md doc/runbooks/README.md doc/vision/README.md; do
-  if [[ -e "$PWD/$f" ]]; then echo "present OK: $f"; else echo "MISSING: $f"; fi
+  if [[ -e "$WORKDIR/$f" ]]; then echo "present OK: $f"; else echo "MISSING: $f"; fi
 done
 ```
 
@@ -335,9 +335,9 @@ EOF
 Run:
 
 ```bash
-cd /tmp && rm -rf adopt-p4-new && mkdir adopt-p4-new && cd adopt-p4-new && git init -q
-/home/krystian/Development/ai-assisted-development/adopt.sh --target "$PWD"
-cat README.md
+WORKDIR="$(mktemp -d)" && git -C "$WORKDIR" init -q
+./adopt.sh --target "$WORKDIR"
+cat "$WORKDIR/README.md"
 ```
 
 Expected output (trimmed):
@@ -356,10 +356,10 @@ This repository was bootstrapped from
 Run:
 
 ```bash
-cd /tmp && rm -rf adopt-p4-keep && mkdir adopt-p4-keep && cd adopt-p4-keep && git init -q
-printf '# my real project\n\nkeep me\n' > README.md
-/home/krystian/Development/ai-assisted-development/adopt.sh --target "$PWD"
-cat README.md
+WORKDIR="$(mktemp -d)" && git -C "$WORKDIR" init -q
+printf '# my real project\n\nkeep me\n' > "$WORKDIR/README.md"
+./adopt.sh --target "$WORKDIR"
+cat "$WORKDIR/README.md"
 ```
 
 Expected: `README.md` still says `# my real project` and `keep me` — unchanged.
@@ -437,20 +437,20 @@ main() {
 Run:
 
 ```bash
-cd /tmp && rm -rf adopt-p2 && mkdir adopt-p2 && cd adopt-p2 && git init -q
-/home/krystian/Development/ai-assisted-development/adopt.sh --target "$PWD"
-grep -n 'BEADS-INTEGRATION' AGENTS.md
+WORKDIR="$(mktemp -d)" && git -C "$WORKDIR" init -q
+./adopt.sh --target "$WORKDIR"
+grep -n 'BEADS-INTEGRATION' "$WORKDIR/AGENTS.md"
 ```
 
 Expected: two lines, one containing `BEADS-INTEGRATION:BEGIN` and one containing `BEADS-INTEGRATION:END`.
 
 - [ ] **Step 4: Verify idempotence**
 
-Re-run in the same `/tmp/adopt-p2`:
+Re-run in the same `$WORKDIR`:
 
 ```bash
-/home/krystian/Development/ai-assisted-development/adopt.sh --target "$PWD"
-grep -c 'BEADS-INTEGRATION:BEGIN' AGENTS.md
+./adopt.sh --target "$WORKDIR"
+grep -c 'BEADS-INTEGRATION:BEGIN' "$WORKDIR/AGENTS.md"
 ```
 
 Expected: `1` — the function noticed the existing marker and did not append a second block.
@@ -522,7 +522,7 @@ check "read-only error mentions sandbox"               "grep -q 'sandboxed agent
 - [ ] **Step 4: Run the smoke test end-to-end**
 
 ```bash
-bash /home/krystian/Development/ai-assisted-development/test/smoke-adopt.sh
+bash test/smoke-adopt.sh
 ```
 
 Expected: every `OK` line printed; final line `smoke test passed`; exit code 0.
@@ -649,7 +649,7 @@ git commit -m "docs(adopt): update init checklist + mark inbox feedback triaged"
 - [ ] **Step 1: Re-run the smoke test**
 
 ```bash
-bash /home/krystian/Development/ai-assisted-development/test/smoke-adopt.sh
+bash test/smoke-adopt.sh
 ```
 
 Expected: `smoke test passed`.
@@ -665,7 +665,7 @@ Expected: all hooks pass.
 - [ ] **Step 3: Sanity-check adopt.sh shellcheck-clean (if `shellcheck` is on PATH)**
 
 ```bash
-command -v shellcheck && shellcheck /home/krystian/Development/ai-assisted-development/adopt.sh
+command -v shellcheck && shellcheck adopt.sh
 ```
 
 Expected: no output (clean) or `shellcheck: not found` (skip). Fix any new warnings introduced by this plan; pre-existing warnings are out of scope.

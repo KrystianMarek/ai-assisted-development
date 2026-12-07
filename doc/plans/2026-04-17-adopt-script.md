@@ -77,7 +77,7 @@ A `run()` wrapper routes all mutating commands through a single chokepoint that 
 - [x] **Step 1: Create a feature branch from `main`**
 
   ```bash
-  cd /home/krystian/Development/ai-assisted-development
+  # From the repo root:
   git checkout -b feat/adopt-script
   ```
 
@@ -509,7 +509,7 @@ EOF
 - [x] **Step 2: End-to-end dry-run**
 
   ```bash
-  ./adopt.sh --target /tmp/does-not-exist --dry-run || true
+  ./adopt.sh --target ./does-not-exist --dry-run || true
   ./adopt.sh --dry-run    # from the template root — should print DRY: lines for each step
   ```
 
@@ -593,7 +593,7 @@ EOF
   Immediately under the `## ⏱️ Project Initialization Checklist — REMOVE THIS SECTION AFTER COMPLETION` heading, add:
 
   ```markdown
-  > **Shortcut:** from a checkout of this template, run `./adopt.sh --target /path/to/your/repo` to automate steps 1–5 below. Steps 6 (Project Overview, Dev Conventions, delete this checklist) are still manual. The manual walkthrough remains authoritative if anything in `adopt.sh` fails.
+  > **Shortcut:** from a checkout of this template, run `./adopt.sh --target <target-repo>` to automate steps 1–5 below. Steps 6 (Project Overview, Dev Conventions, delete this checklist) are still manual. The manual walkthrough remains authoritative if anything in `adopt.sh` fails.
   ```
 
 - [x] **Step 2: Patch the `README.md` bootstrap section**
@@ -601,7 +601,7 @@ EOF
   In the "Bootstrapping a new project from this template" list, insert a leading item:
 
   ```markdown
-  0. **Shortcut:** `bash /path/to/ai-assisted-development/adopt.sh --target .` automates steps 1 and the mechanical parts of step 2. Continue below only if you want to walk through the checklist by hand.
+  0. **Shortcut:** `bash ../ai-assisted-development/adopt.sh --target .` automates steps 1 and the mechanical parts of step 2. Continue below only if you want to walk through the checklist by hand.
   ```
 
   And in "Adopting into an existing repository" add:

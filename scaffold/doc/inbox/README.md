@@ -6,7 +6,7 @@ This directory receives feature requests, proposals, and requirements from exter
 
 1. An external team / agent drops a document here.
 2. Project owner reviews and triages.
-3. Accepted items move to `../plans/` (with an implementation plan) or `../vision/` (for future exploration).
+3. Accepted items move to `doc/plans/` (with an implementation plan) or `doc/vision/` (for future exploration).
 4. Rejected items are archived or deleted.
 
 ## Naming Convention

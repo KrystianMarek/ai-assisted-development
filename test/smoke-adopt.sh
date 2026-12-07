@@ -47,7 +47,7 @@ check "adopt-sh feedback plan NOT copied"    "[[ ! -e '$WORKDIR/doc/plans/2026-0
 check "llm-wiki migration plan NOT copied"   "[[ ! -e '$WORKDIR/doc/plans/2026-07-10-llm-wiki-migration.md' ]]"
 check "log-external-hygiene plan NOT copied" "[[ ! -e '$WORKDIR/doc/plans/2026-09-28-log-external-hygiene.md' ]]"
 check "allowlist plan NOT copied"            "[[ ! -e '$WORKDIR/doc/plans/2026-12-07-allowlist-base-export.md' ]]"
-check "blog-project feedback inbox NOT copied" "[[ ! -e '$WORKDIR/doc/inbox/2026-04-20-blog-project-adopt-sh-feedback.md' ]]"
+check "doc/inbox/ contains only README.md"   "[[ \"\$(find '$WORKDIR/doc/inbox' -maxdepth 1 -type f | wc -l | tr -d ' ')\" == '1' && -f '$WORKDIR/doc/inbox/README.md' ]]"
 check "test/ directory NOT copied"           "[[ ! -e '$WORKDIR/test' ]]"
 check "placeholder README written"           "grep -q 'TODO: one-paragraph description' '$WORKDIR/README.md'"
 check "template README NOT leaked"           "! grep -q 'project template' '$WORKDIR/README.md'"
@@ -56,7 +56,7 @@ check "BEADS-INTEGRATION markers in AGENTS.md" "grep -q 'BEADS-INTEGRATION:BEGIN
 # Clean index scaffolds: zero template-internal links in plans/development/inbox READMEs.
 check "doc/plans/README.md is clean scaffold"       "! grep -q '2026-04-17-adopt-script.md' '$WORKDIR/doc/plans/README.md'"
 check "doc/development/README.md is clean scaffold" "! grep -q 'adopting-with-script.md' '$WORKDIR/doc/development/README.md'"
-check "doc/inbox/README.md is clean scaffold"       "! grep -q 'blog-project-adopt-sh-feedback.md' '$WORKDIR/doc/inbox/README.md'"
+check "doc/inbox/README.md is clean scaffold"       "grep -q '_none yet_' '$WORKDIR/doc/inbox/README.md'"
 
 # Zero broken relative Markdown links across all exported Markdown files.
 check_links() {

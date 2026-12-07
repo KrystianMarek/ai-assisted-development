@@ -7,13 +7,14 @@ This directory contains implementation plans, feature roadmaps, and design docum
 ## Naming Convention
 
 - `YYYY-MM-DD-<description>.md` for dated plans
-- `<topic>.md` for ongoing tracking documents (e.g., `prehistoryk-issues-log.md`)
+- `<topic>.md` for ongoing tracking documents
 
 ## Plans Index
 
 | Plan | Description | Status | Date |
 |------|-------------|--------|------|
 | [adopt.sh](2026-04-17-adopt-script.md) | Automate template adoption | Parked | 2026-04-17 |
+| [adopt.sh feedback](2026-04-20-adopt-sh-feedback.md) | Address P1–P4 adoption feedback (writability preflight, markers, exclusions, placeholder README) | Complete | 2026-04-20 |
 | [LLM Wiki migration](2026-07-10-llm-wiki-migration.md) | Turn `doc/` into a development-focused LLM Wiki | Complete | 2026-07-10 |
 | [Log, external/, hygiene](2026-09-28-log-external-hygiene.md) | Conflict-free one-line log, `external/` scaffold, repo hygiene duty | Planning | 2026-09-28 |
 | [Allowlist base export](2026-12-07-allowlist-base-export.md) | Switch `adopt.sh` to explicit allowlist, clean scaffolds, `--render-only` and `--diff` | Complete | 2026-12-07 |

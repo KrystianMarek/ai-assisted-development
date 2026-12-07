@@ -28,16 +28,16 @@ Anything not listed in `template-manifest.txt` or `scaffold/` is excluded by def
 
 ```bash
 # Preview changes (read-only)
-./adopt.sh --target /path/to/your/repo --dry-run
+./adopt.sh --target ../your-repo --dry-run
 
 # Compare rendered base template against an existing repo (read-only)
-./adopt.sh --target /path/to/your/repo --diff
+./adopt.sh --target ../your-repo --diff
 
 # Render base files only (no git/pre-commit/bd; useful for release composers)
-./adopt.sh --render-only --ref <commit-sha> --target /path/to/staging
+./adopt.sh --render-only --ref <commit-sha> --target ../staging
 
 # Full adoption (files + pre-commit + bd)
-./adopt.sh --target /path/to/your/repo --role maintainer
+./adopt.sh --target ../your-repo --role maintainer
 ```
 
 ## Extending the base export

@@ -19,44 +19,50 @@ There are three ways to adopt the template, depending on how much you want to dr
 
 Clone this repo somewhere local, then in your target project's agent session say:
 
-> **adopt /absolute/path/to/ai-assisted-development**
+> **adopt ../ai-assisted-development**
 
 Any agent that reads this `README.md` (or `AGENTS.md`) will understand "adopt" as: run `adopt.sh` against the current repo if prerequisites are present, otherwise walk the **Project Initialization Checklist** at the top of `AGENTS.md` by hand. The agent should:
 
 1. `cd` into the target repo (or pass `--target`).
-2. Run `bash /absolute/path/to/ai-assisted-development/adopt.sh --target . --dry-run` and show you the plan.
+2. Run `bash ../ai-assisted-development/adopt.sh --target . --dry-run` and show you the plan.
 3. Re-run without `--dry-run` once you approve.
 4. Walk you through the manual follow-ups `adopt.sh` cannot automate (Project Overview, Development Conventions, replacing the placeholder `README.md`, deleting the Initialization Checklist section).
 
 ### Option B — run `adopt.sh` yourself
 
-From a checkout of this template, run the script against your target repo:
+From the root of this template checkout, run the script against your target repo:
 
 ```bash
 # Preview only — no changes:
-bash /path/to/ai-assisted-development/adopt.sh --target /path/to/your/repo --dry-run
+./adopt.sh --target ../your-repo --dry-run
+
+# Compare rendered base template against an existing repo (read-only):
+./adopt.sh --target ../your-repo --diff
 
 # Execute:
-bash /path/to/ai-assisted-development/adopt.sh --target /path/to/your/repo
+./adopt.sh --target ../your-repo
 ```
 
 Flags:
 
 | Flag | Purpose |
 |---|---|
-| `--target DIR` | Repo to adopt into (default: current working directory). Must already be a git repo — run `git init` first if not. |
+| `--target DIR` | Directory or git repo to adopt into (default: current working directory). Must already be a git repo unless `--render-only` or `--diff` is set. |
 | `--role ROLE` | Sets `git config beads.role` (default: `maintainer`). |
-| `--dry-run` | Print the commands that would run; make no changes. Always preview first. |
+| `--ref REF` | Git ref in this template repo to export from (default: `HEAD`). |
+| `--render-only` | Render allowlisted base files, clean index scaffolds, and placeholders into `DIR` without touching `.git`, `pre-commit`, or `bd`. |
+| `--diff` | Read-only comparison of the rendered base template against `DIR` (`ADD` / `UNCHANGED` / `MODIFIED`). Makes no changes. |
+| `--dry-run` | Print the commands that would run; make no changes (strictly read-only). Always preview first. |
 | `--force` | Resync template-owned files (overwrite existing ones). `README.md` and the wiki core pages (`overview.md`, `goals.md`, `status.md`, `log.md`) are **never** overwritten — placeholders are only written when the target lacks them. |
 | `--help` | Show usage. |
 
-Prerequisites the script checks for upfront: `git`, `pre-commit`, `dolt`, `bd`. It will list any missing tool with an install hint and exit before touching the target.
+Prerequisites the script checks for upfront: `git` (always), plus `pre-commit`, `dolt`, `bd` (in full adoption mode; not required for `--render-only` or `--diff`). It lists any missing tool with an install hint and exits before touching the target.
 
 What `adopt.sh` does:
 
-- Copies the template skeleton (`AGENTS.md`, `CLAUDE.md` symlink, `.pre-commit-config.yaml`, `.markdownlint.yaml`, `.claude/settings.json`, `.gitignore`, `LICENSE`, the per-directory `doc/**/README.md` index files, the wiki catalog `doc/index.md`, and the reusable `doc/runbooks/wiki-lint.md`). It **auto-detects the `tar` capability** (probes the GNU-only flags; falls back to a portable path on BSD/libarchive/busybox) so it works natively on macOS, Linux, and Alpine.
+- Exports only the explicit allowlist in `template-manifest.txt` (`AGENTS.md`, `CLAUDE.md` symlink, `.pre-commit-config.yaml`, `.markdownlint.yaml`, `.claude/settings.json`, `.gitignore`, `LICENSE`, the generic `doc/*/README.md` index files, `doc/index.md`, and `doc/runbooks/wiki-lint.md`), plus clean downstream index scaffolds from `scaffold/doc/{development,inbox,plans}/README.md` so adopted repos never inherit broken template-internal links. It **auto-detects the `tar` capability** (probes the GNU-only flags; falls back to a portable path on BSD/libarchive/busybox) so it works natively on macOS, Linux, and Alpine.
 - Writes a placeholder `README.md` if the target has none, and placeholder **wiki core pages** (`doc/overview.md`, `doc/goals.md`, `doc/status.md`, `doc/log.md`) if the target lacks them — never overwriting pages you have filled in.
-- Runs `pre-commit install`, `bd init`, and merges the BEADS pre-commit hook block above the framework `exec` so both run.
+- In default mode, runs `pre-commit install`, `bd init`, ensures `BEADS-INTEGRATION` markers in `AGENTS.md`, and merges the BEADS pre-commit hook block above the framework `exec` so both run.
 - Sets `git config beads.role` and unsets `core.hooksPath` so the merged hook fires.
 
 What `adopt.sh` does **not** do — you still have to:
@@ -67,7 +73,7 @@ What `adopt.sh` does **not** do — you still have to:
 - Fill in the placeholder wiki core pages (`overview.md`, `goals.md`, `status.md`, `log.md`) with real project content.
 - **Delete the Project Initialization Checklist section** from `AGENTS.md` once everything is green.
 
-See [`doc/development/adopting-with-script.md`](./doc/development/adopting-with-script.md) for the full design notes and the list of template-about-template files that are deliberately excluded.
+See [`doc/development/adopting-with-script.md`](./doc/development/adopting-with-script.md) for the full design notes and how `template-manifest.txt` and `scaffold/` control what is exported.
 
 ### Option C — fully manual
 

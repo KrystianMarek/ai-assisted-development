@@ -26,7 +26,7 @@ entry for recent work. Flag `status.md` if its "Last updated" date lags the newe
 `log.md` entry.
 
 ```shell
-grep "^## \[" ../doc/log.md | head -5
+grep "^## \[" doc/log.md | head -5
 ```
 
 ### 2. Contradictions & stale claims
