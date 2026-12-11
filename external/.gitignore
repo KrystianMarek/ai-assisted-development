@@ -1,0 +1,5 @@
+# Clones in external/ are local-only. Everything is ignored except this
+# manifest pair, so the index table in readme.md is the only thing committed.
+*
+!.gitignore
+!readme.md

@@ -20,3 +20,5 @@ doc/runbooks/README.md
 doc/runbooks/wiki-lint.md
 doc/sources/README.md
 doc/vision/README.md
+external/.gitignore
+external/readme.md
