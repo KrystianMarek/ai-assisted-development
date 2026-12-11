@@ -1,20 +1,27 @@
 # external/
 
-Read-only reference clones of third-party repositories this project integrates
-with, imitates, or compares against. Clones are local working aids, never part
-of the project.
+Reference clones of third-party repositories this project integrates with,
+imitates, or compares against. Clones are local working aids, never part of
+the project.
+
+**The clones are read-only; this file is not.** This manifest is the one file
+in `external/` that gets committed, and it is expected to be maintained: every
+clone added or removed must be reflected in the index table below, so a fresh
+checkout stays reproducible.
 
 ## Rules
 
-- **Read-only.** Never modify, patch, or build from inside a clone. Record
-  findings in `doc/` instead.
+- **Clones are read-only.** Never modify, patch, or build from inside a
+  clone. Record findings in `doc/` instead.
 - **Never a dependency.** Code here must never be imported, vendored, copied,
   or symlinked into the project. If a clone contains something you need, add a
   real pinned dependency instead.
-- **Never committed.** The `.gitignore` in this directory ignores everything
-  except this file, so clones stay local. The index table below is the
-  manifest that makes a fresh checkout reproducible: anyone (or any agent) can
-  re-clone the exact ref from the table.
+- **Clones are never committed.** The `.gitignore` in this directory ignores
+  everything except this file, so clones stay local. The index table below is
+  the manifest that makes a fresh checkout reproducible: anyone (or any
+  agent) can re-clone the exact ref from the table.
+- **Keep the index current.** Whenever a clone is added or removed, update
+  the table in the same change.
 - **Every clone gets an analysis page.** Pair each clone with a dated page in
   `doc/sources/` (`YYYY-MM-DD-<repo>-analysis.md`) recording what was learned
   and why the clone was worth keeping.
