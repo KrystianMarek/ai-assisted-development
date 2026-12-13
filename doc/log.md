@@ -15,6 +15,10 @@ Quick timeline: `grep "^## \[" doc/log.md | head -10`
 
 ---
 
+## [2026-12-14] progress | Harden external/ scaffold, sync docs, and verify bare-remote pushes
+
+Resolved the `external/` scaffold audit findings tracked in `aia-harness-extaudit`: moved `external/readme.md` out of `template-manifest.txt` into a protected placeholder helper in `adopt.sh` so `--force` never clobbers adopter indexes; corrected manifest-pair wording in `external/readme.md`; added inbound links from `doc/index.md`, `doc/sources/README.md`, `doc/runbooks/wiki-lint.md`, `AGENTS.md`, `README.md`, and `doc/development/adopting-with-script.md`; documented raw-artifact vs. committed-summary benchmark conventions in `doc/benchmarks/README.md`; and expanded `test/smoke-adopt.sh` with `external/` ignore/force checks plus real local bare-remote `git push` and `bd dolt push` verification.
+
 ## [2026-12-07] lint | Template hygiene and relative-path audit
 
 Overall: 🟢 Green

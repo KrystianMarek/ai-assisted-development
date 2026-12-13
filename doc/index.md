@@ -23,6 +23,7 @@ Status: ✅ live · 🚧 stub / planned
 | [sources/](sources/README.md) | Requirements, transcripts, external references, research notes |
 | [guidance/](guidance/README.md) | External expert consultations (requests + responses) |
 | [inbox/](inbox/README.md) | Untriaged incoming feature requests |
+| [external/readme.md](../external/readme.md) | Manifest of local-only third-party reference clones (paired with `doc/sources/`) |
 
 ## Knowledge & decisions
 

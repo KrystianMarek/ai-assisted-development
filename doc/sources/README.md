@@ -35,3 +35,4 @@ See [AGENTS.md → Project as an LLM Wiki](../../AGENTS.md#project-as-an-llm-wik
 - [Inbox](../inbox/README.md) — untriaged incoming requests
 - [Wiki Index](../index.md)
 - [Overview](../overview.md)
+- [Reference Clones (`external/readme.md`)](../../external/readme.md) — local-only third-party repos paired with analysis pages here

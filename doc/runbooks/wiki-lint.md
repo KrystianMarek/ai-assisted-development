@@ -37,8 +37,10 @@ fixes; do not silently rewrite settled history.
 
 ### 3. Orphan check
 
-Every page must have at least one inbound link and be reachable from
-[index.md](../index.md). List any page not referenced anywhere else.
+Every page in `doc/` — plus the committed reference-clone manifest
+[external/readme.md](../../external/readme.md) — must have at least one inbound
+link and be reachable from [index.md](../index.md). List any page not referenced
+anywhere else.
 
 ```shell
 # From repo root: list doc pages, then check each for inbound references.

@@ -28,9 +28,9 @@ Usage: adopt.sh [--target DIR] [--role ROLE] [--ref REF]
                   (prints ADD / UNCHANGED / MODIFIED per file). Makes no changes.
   --dry-run       Print the commands that would run; make no changes (read-only).
   --force         Resync template-owned files (overwrite existing ones).
-                  README.md and the wiki core pages (overview.md, goals.md,
-                  status.md, log.md) are NEVER overwritten — placeholders are
-                  only written when the target lacks them.
+                  Project-maintained files (README.md, external/readme.md, and
+                  wiki core pages overview.md, goals.md, status.md, log.md) are
+                  NEVER overwritten — placeholders are only written when absent.
   --help          Show this message.
 EOF
 }
@@ -395,6 +395,24 @@ EOF
   done
 }
 
+write_external_readme_placeholder() {
+  local dst="$1"
+  local path="$dst/external/readme.md"
+  if ! git -C "$SCRIPT_DIR" cat-file -e "$REF:external/readme.md" 2>/dev/null; then
+    return 0
+  fi
+  if [[ -f "$path" ]]; then
+    [[ "$DIFF_ONLY" == 1 ]] || echo "external/readme.md already exists in $dst, leaving it alone"
+    return 0
+  fi
+  if [[ "$DRY_RUN" == 1 ]]; then
+    printf 'DRY: write placeholder external/readme.md to %q\n' "$path"
+    return 0
+  fi
+  mkdir -p "$dst/external"
+  git -C "$SCRIPT_DIR" show "$REF:external/readme.md" > "$path"
+}
+
 run_diff() {
   local staging
   staging="$(mktemp -d)"
@@ -406,6 +424,7 @@ run_diff() {
   copy_template_files "$staging"
   write_placeholder_readme "$staging"
   write_wiki_placeholders "$staging"
+  write_external_readme_placeholder "$staging"
   FORCE="$saved_force"
   DRY_RUN="$saved_dry"
 
@@ -582,6 +601,7 @@ main() {
   copy_template_files "$TARGET"
   write_placeholder_readme "$TARGET"
   write_wiki_placeholders "$TARGET"
+  write_external_readme_placeholder "$TARGET"
 
   if [[ "$RENDER_ONLY" == 1 ]]; then
     report_next_steps

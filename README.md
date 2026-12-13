@@ -53,15 +53,15 @@ Flags:
 | `--render-only` | Render allowlisted base files, clean index scaffolds, and placeholders into `DIR` without touching `.git`, `pre-commit`, or `bd`. |
 | `--diff` | Read-only comparison of the rendered base template against `DIR` (`ADD` / `UNCHANGED` / `MODIFIED`). Makes no changes. |
 | `--dry-run` | Print the commands that would run; make no changes (strictly read-only). Always preview first. |
-| `--force` | Resync template-owned files (overwrite existing ones). `README.md` and the wiki core pages (`overview.md`, `goals.md`, `status.md`, `log.md`) are **never** overwritten — placeholders are only written when the target lacks them. |
+| `--force` | Resync template-owned files (overwrite existing ones). Project-maintained files (`README.md`, `external/readme.md`, and wiki core pages `overview.md`, `goals.md`, `status.md`, `log.md`) are **never** overwritten — placeholders are only written when the target lacks them. |
 | `--help` | Show usage. |
 
 Prerequisites the script checks for upfront: `git` (always), plus `pre-commit`, `dolt`, `bd` (in full adoption mode; not required for `--render-only` or `--diff`). It lists any missing tool with an install hint and exits before touching the target.
 
 What `adopt.sh` does:
 
-- Exports only the explicit allowlist in `template-manifest.txt` (`AGENTS.md`, `CLAUDE.md` symlink, `.pre-commit-config.yaml`, `.markdownlint.yaml`, `.claude/settings.json`, `.gitignore`, `LICENSE`, the generic `doc/*/README.md` index files, `doc/index.md`, and `doc/runbooks/wiki-lint.md`), plus clean downstream index scaffolds from `scaffold/doc/{development,inbox,plans}/README.md` so adopted repos never inherit broken template-internal links. It **auto-detects the `tar` capability** (probes the GNU-only flags; falls back to a portable path on BSD/libarchive/busybox) so it works natively on macOS, Linux, and Alpine.
-- Writes a placeholder `README.md` if the target has none, and placeholder **wiki core pages** (`doc/overview.md`, `doc/goals.md`, `doc/status.md`, `doc/log.md`) if the target lacks them — never overwriting pages you have filled in.
+- Exports only the explicit allowlist in `template-manifest.txt` (`AGENTS.md`, `CLAUDE.md` symlink, `.pre-commit-config.yaml`, `.markdownlint.yaml`, `.claude/settings.json`, `.gitignore`, `LICENSE`, `external/.gitignore`, the generic `doc/*/README.md` index files, `doc/index.md`, and `doc/runbooks/wiki-lint.md`), plus clean downstream index scaffolds from `scaffold/doc/{development,inbox,plans}/README.md` so adopted repos never inherit broken template-internal links. It **auto-detects the `tar` capability** (probes the GNU-only flags; falls back to a portable path on BSD/libarchive/busybox) so it works natively on macOS, Linux, and Alpine.
+- Writes a placeholder `README.md`, `external/readme.md`, and placeholder **wiki core pages** (`doc/overview.md`, `doc/goals.md`, `doc/status.md`, `doc/log.md`) if the target lacks them — never overwriting pages you have filled in.
 - In default mode, runs `pre-commit install`, `bd init`, ensures `BEADS-INTEGRATION` markers in `AGENTS.md`, and merges the BEADS pre-commit hook block above the framework `exec` so both run.
 - Sets `git config beads.role` and unsets `core.hooksPath` so the merged hook fires.
 
@@ -86,7 +86,7 @@ Skip `adopt.sh` entirely and walk the **Project Initialization Checklist** at th
 - `adopt.sh` refuses to overwrite an existing `AGENTS.md` without `--force`. If the repo already has a substantial `CLAUDE.md`, merge its project-specific content into `AGENTS.md` **before** replacing `CLAUDE.md` with the symlink.
 - If the repo already has Dolt refs in its git remote, use `bd bootstrap` (not `bd init`) and **restart the Dolt server** afterwards: `bd dolt stop && bd dolt start`.
 - The first `pre-commit run --all-files` will flag pre-existing lint violations — fix them in a dedicated cleanup commit, or use `git commit --no-verify` for the adoption commit and clean up in a follow-up.
-- Existing `doc/` READMEs with richer content than the template scaffolds are preserved by default (existing files are skipped on both the GNU and BSD copy paths); pass `--force` only when you want to resync from upstream. `README.md` and the wiki core pages (`overview.md`, `goals.md`, `status.md`, `log.md`) are **never** overwritten, even with `--force`.
+- Existing `doc/` READMEs with richer content than the template scaffolds are preserved by default (existing files are skipped on both the GNU and BSD copy paths); pass `--force` only when you want to resync from upstream. Project-maintained files (`README.md`, `external/readme.md`, and wiki core pages `overview.md`, `goals.md`, `status.md`, `log.md`) are **never** overwritten, even with `--force`.
 
 ## Layout at a glance
 
@@ -99,6 +99,9 @@ Skip `adopt.sh` entirely and walk the **Project Initialization Checklist** at th
 ├── .claude/settings.json  # SessionStart/PreCompact hooks running `bd prime`
 ├── .gitignore             # Excludes .beads/, .remember/, local Claude settings, Dolt blobs
 # .beads/                  # NOT in template — created locally by `bd init` during bootstrap
+├── external/
+│   ├── .gitignore         # Ignores local reference clones, keeps manifest pair
+│   └── readme.md          # Project-maintained index of read-only reference clones
 └── doc/
     ├── overview.md        # Synthesis front page: the high-level idea
     ├── index.md           # Master catalog of every wiki page

@@ -7,19 +7,22 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEMPLATE="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-WORKDIR='' WORKDIR2='' WORKDIR3='' WORKDIR4='' WORKDIR5='' SHIMDIR=''
+WORKDIR='' WORKDIR2='' WORKDIR3='' WORKDIR4='' WORKDIR5='' SHIMDIR='' BARE_REMOTE='' BARE_REMOTE2='' BARE_REMOTE4=''
 cleanup() {
   if [[ -n "$WORKDIR3" && -d "$WORKDIR3/.git/hooks" ]]; then
     chmod 755 "$WORKDIR3/.git/hooks" 2>/dev/null || true
   fi
-  rm -rf "${WORKDIR:-}" "${WORKDIR2:-}" "${WORKDIR3:-}" "${WORKDIR4:-}" "${WORKDIR5:-}" "${SHIMDIR:-}"
+  rm -rf "${WORKDIR:-}" "${WORKDIR2:-}" "${WORKDIR3:-}" "${WORKDIR4:-}" "${WORKDIR5:-}" "${SHIMDIR:-}" "${BARE_REMOTE:-}" "${BARE_REMOTE2:-}" "${BARE_REMOTE4:-}"
 }
 trap cleanup EXIT
 
+BARE_REMOTE="$(mktemp -d)"
+git init --bare -q "$BARE_REMOTE"
+
 WORKDIR="$(mktemp -d)"
 
-git -C "$WORKDIR" init -q
-git -C "$WORKDIR" remote add origin "ssh://git@example.invalid/smoke.git"
+git -C "$WORKDIR" init -q -b main
+git -C "$WORKDIR" remote add origin "file://$BARE_REMOTE"
 
 "$TEMPLATE/adopt.sh" --target "$WORKDIR" --role maintainer
 
@@ -50,7 +53,8 @@ check "allowlist plan NOT copied"            "[[ ! -e '$WORKDIR/doc/plans/2026-1
 check "doc/inbox/ contains only README.md"   "[[ \"\$(find '$WORKDIR/doc/inbox' -maxdepth 1 -type f | wc -l | tr -d ' ')\" == '1' && -f '$WORKDIR/doc/inbox/README.md' ]]"
 check "external/.gitignore copied"            "[[ -f '$WORKDIR/external/.gitignore' ]]"
 check "external/readme.md copied"             "[[ -f '$WORKDIR/external/readme.md' ]]"
-check "external/.gitignore ignores clones, not manifest" "git -C '$WORKDIR' check-ignore -q external/some-repo && ! git -C '$WORKDIR' check-ignore -q external/readme.md"
+check "external/.gitignore ignores clones, not manifest pair" "git -C '$WORKDIR' check-ignore -q external/some-repo && git -C '$WORKDIR' check-ignore -q external/some-repo/file.txt && ! git -C '$WORKDIR' check-ignore -q external/readme.md && ! git -C '$WORKDIR' check-ignore -q external/.gitignore"
+check "external/readme.md linked from doc/index.md" "grep -q 'external/readme.md' '$WORKDIR/doc/index.md'"
 check "test/ directory NOT copied"           "[[ ! -e '$WORKDIR/test' ]]"
 check "placeholder README written"           "grep -q 'TODO: one-paragraph description' '$WORKDIR/README.md'"
 check "template README NOT leaked"           "! grep -q 'project template' '$WORKDIR/README.md'"
@@ -107,25 +111,47 @@ check "goals.md template content NOT leaked"  "! grep -q 'Zero-friction adoption
 check "status.md template content NOT leaked" "! grep -q 'v0.0.1' '$WORKDIR/doc/status.md'"
 check "log.md template content NOT leaked"    "! grep -q 'LLM Wiki migration' '$WORKDIR/doc/log.md'"
 
-# Simulate a user filling in Project Overview and a wiki page, then re-run
-# without --force. The edited AGENTS.md and wiki page must survive.
+# Verify real git push + bd dolt push against the local bare remote.
+git -C "$WORKDIR" config user.name "Smoke Test"
+git -C "$WORKDIR" config user.email "smoke@example.invalid"
+git -C "$WORKDIR" add -A
+git -C "$WORKDIR" commit -q --no-verify -m "Initial adoption"
+check "git push to local bare remote succeeds" "git -C '$WORKDIR' push -q -u origin main && git --git-dir='$BARE_REMOTE' rev-parse --verify refs/heads/main >/dev/null"
+check "bd dolt push to local bare remote succeeds" "(cd '$WORKDIR' && bd dolt push >/dev/null)"
+
+# Simulate a user filling in Project Overview, a wiki page, external/readme.md,
+# and a template-owned file, then re-run without --force. All user edits survive.
 printf '\n# SMOKE-SENTINEL do-not-clobber\n' >> "$WORKDIR/AGENTS.md"
 printf '\n# SMOKE-SENTINEL-OVERVIEW\n' >> "$WORKDIR/doc/overview.md"
+printf '| demo-ref | https://example.invalid/demo.git | deadbeef | 2026-12-14 | test | - |\n' >> "$WORKDIR/external/readme.md"
+printf '\n# SMOKE-SENTINEL-ML\n' >> "$WORKDIR/.markdownlint.yaml"
 "$TEMPLATE/adopt.sh" --target "$WORKDIR" --role maintainer >/dev/null
 check "re-run preserves user edits to AGENTS.md" "grep -q 'SMOKE-SENTINEL' '$WORKDIR/AGENTS.md'"
 check "re-run preserves user edits to overview.md" "grep -q 'SMOKE-SENTINEL-OVERVIEW' '$WORKDIR/doc/overview.md'"
+check "re-run preserves user edits to external/readme.md" "grep -q 'demo-ref' '$WORKDIR/external/readme.md'"
 
 # --diff accurately reports modified vs unchanged without mutating anything.
 # shellcheck disable=SC2034  # diff_out is consumed via eval inside check()
 diff_out="$("$TEMPLATE/adopt.sh" --target "$WORKDIR" --diff)"
-check "--diff reports modified AGENTS.md"    "grep -q '^MODIFIED  AGENTS.md$' <<<\"\$diff_out\""
-check "--diff reports modified overview.md"  "grep -q '^MODIFIED  doc/overview.md$' <<<\"\$diff_out\""
-check "--diff reports unchanged doc/index.md" "grep -q '^UNCHANGED doc/index.md$' <<<\"\$diff_out\""
+check "--diff reports modified AGENTS.md"         "grep -q '^MODIFIED  AGENTS.md$' <<<\"\$diff_out\""
+check "--diff reports modified overview.md"       "grep -q '^MODIFIED  doc/overview.md$' <<<\"\$diff_out\""
+check "--diff reports modified external/readme.md" "grep -q '^MODIFIED  external/readme.md$' <<<\"\$diff_out\""
+check "--diff reports unchanged doc/index.md"     "grep -q '^UNCHANGED doc/index.md$' <<<\"\$diff_out\""
+
+# Re-run WITH --force: resyncs template-owned files (.markdownlint.yaml) while
+# NEVER clobbering project-maintained files (README.md, overview.md, external/readme.md).
+"$TEMPLATE/adopt.sh" --target "$WORKDIR" --role maintainer --force >/dev/null
+check "--force resyncs template-owned .markdownlint.yaml" "! grep -q 'SMOKE-SENTINEL-ML' '$WORKDIR/.markdownlint.yaml'"
+check "--force preserves external/readme.md"              "grep -q 'demo-ref' '$WORKDIR/external/readme.md'"
+check "--force preserves doc/overview.md"                 "grep -q 'SMOKE-SENTINEL-OVERVIEW' '$WORKDIR/doc/overview.md'"
+check "--force preserves README.md"                       "grep -q 'TODO: one-paragraph description' '$WORKDIR/README.md'"
 
 # Scenario 2: target already has a README — adopt.sh must leave it alone.
+BARE_REMOTE2="$(mktemp -d)"
+git init --bare -q "$BARE_REMOTE2"
 WORKDIR2="$(mktemp -d)"
-git -C "$WORKDIR2" init -q
-git -C "$WORKDIR2" remote add origin "ssh://git@example.invalid/smoke2.git"
+git -C "$WORKDIR2" init -q -b main
+git -C "$WORKDIR2" remote add origin "file://$BARE_REMOTE2"
 printf '# real project\n\nkeep me\n' > "$WORKDIR2/README.md"
 "$TEMPLATE/adopt.sh" --target "$WORKDIR2" --role maintainer >/dev/null
 check "pre-existing README.md preserved" "grep -q 'keep me' '$WORKDIR2/README.md'"
@@ -163,9 +189,11 @@ done
 exec tar "$@"
 SHIM
 chmod +x "$SHIMDIR/gtar"
+BARE_REMOTE4="$(mktemp -d)"
+git init --bare -q "$BARE_REMOTE4"
 WORKDIR4="$(mktemp -d)"
-git -C "$WORKDIR4" init -q
-git -C "$WORKDIR4" remote add origin "ssh://git@example.invalid/smoke4.git"
+git -C "$WORKDIR4" init -q -b main
+git -C "$WORKDIR4" remote add origin "file://$BARE_REMOTE4"
 PATH="$SHIMDIR:$PATH" "$TEMPLATE/adopt.sh" --target "$WORKDIR4" --role maintainer >/dev/null
 check "BSD path: AGENTS.md copied"          "[[ -f '$WORKDIR4/AGENTS.md' ]]"
 check "BSD path: CLAUDE.md symlink preserved" "[[ -L '$WORKDIR4/CLAUDE.md' ]]"
@@ -178,8 +206,12 @@ check "BSD path: test/ excluded"            "[[ ! -e '$WORKDIR4/test' ]]"
 check "BSD path: placeholder README written" "grep -q 'TODO: one-paragraph description' '$WORKDIR4/README.md'"
 check "BSD path: overview placeholder written" "grep -q 'TODO: what this project does' '$WORKDIR4/doc/overview.md'"
 printf '\n# SMOKE-SENTINEL-BSD\n' >> "$WORKDIR4/doc/overview.md"
+printf '| bsd-ref | https://example.invalid/bsd.git | cafe1234 | 2026-12-14 | test | - |\n' >> "$WORKDIR4/external/readme.md"
+printf '\n# SMOKE-SENTINEL-BSD-ML\n' >> "$WORKDIR4/.markdownlint.yaml"
 PATH="$SHIMDIR:$PATH" "$TEMPLATE/adopt.sh" --target "$WORKDIR4" --role maintainer >/dev/null
-check "BSD path: re-run preserves user edits" "grep -q 'SMOKE-SENTINEL-BSD' '$WORKDIR4/doc/overview.md'"
+check "BSD path: re-run preserves user edits" "grep -q 'SMOKE-SENTINEL-BSD' '$WORKDIR4/doc/overview.md' && grep -q 'bsd-ref' '$WORKDIR4/external/readme.md'"
+PATH="$SHIMDIR:$PATH" "$TEMPLATE/adopt.sh" --target "$WORKDIR4" --role maintainer --force >/dev/null
+check "BSD path: --force resyncs template-owned files, preserves external/readme.md" "! grep -q 'SMOKE-SENTINEL-BSD-ML' '$WORKDIR4/.markdownlint.yaml' && grep -q 'bsd-ref' '$WORKDIR4/external/readme.md' && grep -q 'SMOKE-SENTINEL-BSD' '$WORKDIR4/doc/overview.md'"
 
 # Scenario 5: --render-only on a plain non-git directory (used by release-time composers).
 WORKDIR5="$(mktemp -d)"

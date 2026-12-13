@@ -4,21 +4,23 @@ Current progress snapshot. This is the narrative complement to `bd status` —
 refresh it whenever work state changes, and on every [wiki-lint](runbooks/wiki-lint.md)
 pass. For the authoritative, live work queue, run `bd ready` and `bd status`.
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-14_
 
 ## At a glance
 
 | Dimension | State |
 |---|---|
 | Release | `v0.0.1` tagged (template baseline) |
-| Active epic | `ai-assisted-development-adopt` (`in_progress`; `doc/plans/2026-04-17-adopt-script.md` parked) |
+| Issue tracking | Cross-cutting audits and improvement work tracked in `aia-harness` (`bd`) |
 | Dolt schema | `1.3.4` (migrated from `1.0.4` and pushed) |
 
 ## In progress
 
-- `ai-assisted-development-adopt` (epic, parked plan `doc/plans/2026-04-17-adopt-script.md`; no open child tickets).
+- Cross-cutting tracking and dogfooding live in `aia-harness` (see `aia-harness-extaudit` and `aia-harness-evals`).
 
 ## Done recently
+
+- **`external/` scaffold hardening & bare-remote smoke tests (2026-12-14):** Protected `external/readme.md` as a never-overwritten project placeholder under `adopt.sh --force`, corrected manifest-pair wording, linked `external/readme.md` from `doc/index.md`, `doc/sources/README.md`, `doc/runbooks/wiki-lint.md`, `AGENTS.md`, `README.md`, and `doc/development/adopting-with-script.md`, documented raw-vs-summary benchmark artifact hygiene in `doc/benchmarks/README.md`, and upgraded `test/smoke-adopt.sh` to test real `git push` + `bd dolt push` against a local bare remote.
 
 - **Template hygiene & relative-path audit (2026-12-07):** Removed external/completed inbox captures (`x-research` and completed `blog` feedback), replaced all hardcoded and placeholder absolute paths with repo-root-relative or relative placeholders, fixed `doc/runbooks/wiki-lint.md` (`../doc/log.md` → `doc/log.md`), and synced `README.md`, `AGENTS.md`, `doc/plans/README.md`, and `doc/runbooks/README.md`.
 - **Dolt migration & first `wiki-lint` pass (2026-12-07):** Migrated `.beads` Dolt schema `1.0.4 → 1.3.4` and pushed remote; ran full [wiki-lint](runbooks/wiki-lint.md), reconciled stale goal/plan statuses, and ignored `*.gate.lock*` in `.gitignore`.

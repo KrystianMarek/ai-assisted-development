@@ -205,7 +205,7 @@ doc/
 2. Add an entry to that directory's index table in its `README.md`.
 3. Use Markdown with tables for structured information.
 4. Link to related documents across directories.
-5. **Never create docs outside `doc/`** — keep the tree clean.
+5. **Never create docs outside `doc/`** — keep the tree clean (the only committed exception is the `external/readme.md` manifest for local-only third-party reference clones, paired with analysis pages in `doc/sources/`).
 
 ### Hard Rules
 

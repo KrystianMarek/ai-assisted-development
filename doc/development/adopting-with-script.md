@@ -4,10 +4,10 @@
 
 ## What `adopt.sh` does
 
-- **Explicit allowlist export (`template-manifest.txt`):** Copies only the exact allowlisted tracked files via `git archive <ref>` (`AGENTS.md`, `CLAUDE.md` symlink, `.pre-commit-config.yaml`, `.claude/settings.json`, `.gitignore`, `.markdownlint.yaml`, `LICENSE`, `doc/index.md`, `doc/runbooks/wiki-lint.md`, and generic `doc/*/README.md` files). Template-about-template plans, inbox items, guides, tests, and untracked files can never leak downstream.
+- **Explicit allowlist export (`template-manifest.txt`):** Copies only the exact allowlisted tracked files via `git archive <ref>` (`AGENTS.md`, `CLAUDE.md` symlink, `.pre-commit-config.yaml`, `.claude/settings.json`, `.gitignore`, `.markdownlint.yaml`, `LICENSE`, `external/.gitignore`, `doc/index.md`, `doc/runbooks/wiki-lint.md`, and generic `doc/*/README.md` files). Template-about-template plans, inbox items, guides, tests, and untracked files can never leak downstream.
 - **Clean index scaffolds (`scaffold/`):** Installs clean, link-verified `README.md` index scaffolds for `doc/plans/`, `doc/development/`, and `doc/inbox/` so adopted repositories never inherit broken links to this template's own internal docs.
 - **Portable tar extraction:** Probes GNU tar capabilities (`--skip-old-files`, `--anchored`, `--strip-components=1`) rather than trusting OS/vendor strings; uses the GNU fast path when supported and falls back to a staging-dir copy on BSD/libarchive/busybox.
-- **Project placeholders:** Writes placeholder `README.md` and wiki core pages (`doc/overview.md`, `doc/goals.md`, `doc/status.md`, `doc/log.md`) only when absent; never overwrites user content even with `--force`.
+- **Project placeholders:** Writes placeholder `README.md`, `external/readme.md`, and wiki core pages (`doc/overview.md`, `doc/goals.md`, `doc/status.md`, `doc/log.md`) only when absent; never overwrites user content even with `--force`.
 - **Read-only modes (`--render-only`, `--diff`, `--dry-run`):**
   - `--render-only` renders the allowlisted base export, clean scaffolds, and placeholders into `--target DIR` without requiring `.git`, `pre-commit`, `dolt`, or `bd`. Combine with `--ref <commit>` to pin an exact base commit.
   - `--diff` compares the rendered base template against `--target DIR` and prints `ADD` / `UNCHANGED` / `MODIFIED` per file without modifying anything.
@@ -22,7 +22,7 @@ Anything not listed in `template-manifest.txt` or `scaffold/` is excluded by def
 - `adopt.sh`, `template-manifest.txt`, `test/`
 - `doc/development/adopting-with-script.md`
 - All `doc/plans/*.md` and `doc/inbox/*.md` documents belonging to this template repository
-- `doc/overview.md`, `doc/goals.md`, `doc/status.md`, `doc/log.md` (placeholders written instead)
+- `external/readme.md` and `doc/{overview,goals,status,log}.md` (protected placeholders written only when absent)
 
 ## Usage
 

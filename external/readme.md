@@ -4,8 +4,9 @@ Reference clones of third-party repositories this project integrates with,
 imitates, or compares against. Clones are local working aids, never part of
 the project.
 
-**The clones are read-only; this file is not.** This manifest is the one file
-in `external/` that gets committed, and it is expected to be maintained: every
+**The clones are read-only; this file is not.** Together with
+`external/.gitignore`, this manifest pair is all that gets committed in
+`external/`, and `external/readme.md` is expected to be maintained: every
 clone added or removed must be reflected in the index table below, so a fresh
 checkout stays reproducible.
 
@@ -17,7 +18,8 @@ checkout stays reproducible.
   or symlinked into the project. If a clone contains something you need, add a
   real pinned dependency instead.
 - **Clones are never committed.** The `.gitignore` in this directory ignores
-  everything except this file, so clones stay local. The index table below is
+  everything except this manifest pair (`.gitignore` and `readme.md`), so
+  clones stay local. The index table below is
   the manifest that makes a fresh checkout reproducible: anyone (or any
   agent) can re-clone the exact ref from the table.
 - **Keep the index current.** Whenever a clone is added or removed, update
