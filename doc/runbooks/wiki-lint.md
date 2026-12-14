@@ -56,10 +56,11 @@ done
 Scan the wiki for tools, concepts, or decisions mentioned but lacking their own
 page. List them; do not auto-create — flag for the next ingest or the user.
 
-### 5. Index & log integrity
+### 5. Index, links & log integrity
 
 Confirm every page appears in [index.md](../index.md) and that `log.md` entries
-use the `## [YYYY-MM-DD] <type> | <title>` prefix.
+use the `## [YYYY-MM-DD] <type> | <title>` prefix. Relative Markdown links are
+enforced automatically by `pre-commit` (`check-markdown-links`).
 
 ### 6. Ticket ↔ wiki consistency
 

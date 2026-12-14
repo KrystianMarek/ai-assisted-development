@@ -25,3 +25,25 @@ repos:
     rev: v0.11.0.1
     hooks:
       - id: shellcheck
+
+  - repo: local
+    hooks:
+      - id: check-markdown-links
+        name: check relative markdown links
+        entry: >-
+          python3 -c "import pathlib,re,sys;
+          rx=re.compile(r'\[[^\]]+\]\(([^)\s]+)\)');
+          bad=[];
+          [bad.append(f'{p} -> {t}')
+           for p in sys.argv[1:]
+           for txt in [re.sub(r'\`[^\`]+\`','',re.sub(r'\`\`\`.*?\`\`\`','',pathlib.Path(p).read_text('utf-8'),flags=re.S))]
+           for t in rx.findall(txt)
+           if not t.startswith(('http://','https://','mailto:','#'))
+           and '<' not in t and '{' not in t
+           and (rel:=t.split('#',1)[0].split('?',1)[0])
+           and not (pathlib.Path(p).parent / rel).exists()];
+          print('\n'.join(bad),file=sys.stderr) if bad else None;
+          sys.exit(1 if bad else 0)"
+        language: system
+        types: [markdown]
+        exclude: ^(\.beads|scaffold)/
