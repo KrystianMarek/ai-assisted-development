@@ -32,13 +32,13 @@ repos:
         name: check relative markdown links
         entry: >-
           python3 -c "import pathlib,re,sys;
-          rx=re.compile(r'\[[^\]]+\]\(([^)\s]+)\)');
+          rx=re.compile(r'```.*?```|(`+)[^\n]+?\1|\[(?:`[^`\n]+`|[^\]\n])+\]\(([^)\s]+)\)',re.S);
           bad=[];
           [bad.append(f'{p} -> {t}')
            for p in sys.argv[1:]
-           for txt in [re.sub(r'\`[^\`]+\`','',re.sub(r'\`\`\`.*?\`\`\`','',pathlib.Path(p).read_text('utf-8'),flags=re.S))]
-           for t in rx.findall(txt)
-           if not t.startswith(('http://','https://','mailto:','#'))
+           for m in rx.finditer(pathlib.Path(p).read_text('utf-8'))
+           if (t:=m.group(2))
+           and not t.startswith(('http://','https://','mailto:','#'))
            and '<' not in t and '{' not in t
            and (rel:=t.split('#',1)[0].split('?',1)[0])
            and not (pathlib.Path(p).parent / rel).exists()];

@@ -222,4 +222,17 @@ check "--render-only preserves CLAUDE.md symlink" "[[ -L '$WORKDIR5/rendered/CLA
 check "--render-only includes external manifest"  "[[ -f '$WORKDIR5/rendered/external/.gitignore' && -f '$WORKDIR5/rendered/external/readme.md' ]]"
 check "--render-only has zero broken links"       "check_links '$WORKDIR5/rendered'"
 
+# Scenario 6: check-markdown-links pre-commit hook catches backtick-wrapped labels
+# while ignoring links inside inline or fenced code spans.
+# shellcheck disable=SC2016  # literal Markdown backticks are intentional
+printf '\nSee `[ignored](missing-inline.md)` and [`bd`](../../AGENTS.md#broken).\n' >> "$WORKDIR/doc/goals.md"
+set +e
+# shellcheck disable=SC2034  # pc_link_out is consumed via eval inside check()
+pc_link_out="$(cd "$WORKDIR" && pre-commit run check-markdown-links --files doc/goals.md 2>&1)"
+pc_link_rc=$?
+set -e
+check "check-markdown-links fails on backtick-wrapped broken link" "[[ $pc_link_rc -ne 0 ]]"
+check "check-markdown-links reports backtick-wrapped target" "grep -q '../../AGENTS.md#broken' <<<\"\$pc_link_out\""
+check "check-markdown-links ignores inline-code example link" "! grep -q 'missing-inline.md' <<<\"\$pc_link_out\""
+
 if (( fail )); then echo "smoke test FAILED"; exit 1; else echo "smoke test passed"; fi
