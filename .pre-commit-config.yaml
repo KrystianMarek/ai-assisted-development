@@ -54,7 +54,7 @@ repos:
           python3 -c "import pathlib,re,sys;
           ag=pathlib.Path('AGENTS.md');
           sys.exit(0) if (not ag.is_file() or 'Project Initialization Checklist' in ag.read_text('utf-8')) else None;
-          ph=('TODO: one-paragraph description of this project.','TODO: what this project does','TODO: the durable direction','TODO: concrete goals','TODO: replace with the first real log entry.','{{PROJECT_NAME}}','_State in 2\u20133 sentences','**Primary language / runtime:** _TBD_','**Package manager:** _TBD_');
+          ph=('TODO: one-paragraph description of this project.','TODO: what this project does','TODO: the durable direction','TODO: concrete goals','TODO: replace with the first real log entry.','\x7b\x7bPROJECT_NAME\x7d\x7d','_State in 2\u20133 sentences','**Primary language / runtime:** _TBD_','**Package manager:** _TBD_');
           errs=[];
           [errs.append(f'{r}: leftover placeholder {s!r}')
            for r in ('README.md','AGENTS.md','doc/overview.md','doc/goals.md','doc/status.md','doc/log.md')
