@@ -235,4 +235,55 @@ check "check-markdown-links fails on backtick-wrapped broken link" "[[ $pc_link_
 check "check-markdown-links reports backtick-wrapped target" "grep -q '../../AGENTS.md#broken' <<<\"\$pc_link_out\""
 check "check-markdown-links ignores inline-code example link" "! grep -q 'missing-inline.md' <<<\"\$pc_link_out\""
 
+# Scenario 7: check-wiki-hygiene skips while Initialization Checklist is present,
+# then enforces placeholder cleanup, doc/log.md header schema, and no orphan pages
+# once AGENTS.md initialization is complete.
+set +e
+(cd "$WORKDIR" && pre-commit run check-wiki-hygiene --all-files >/dev/null 2>&1)
+hyg_skip_rc=$?
+set -e
+check "check-wiki-hygiene skips before checklist removal" "[[ $hyg_skip_rc -eq 0 ]]"
+
+# Remove the Initialization Checklist marker from AGENTS.md and plant an orphan page.
+python3 - "$WORKDIR/AGENTS.md" <<'PY'
+import pathlib, re, sys
+p = pathlib.Path(sys.argv[1])
+txt = p.read_text("utf-8")
+txt = re.sub(r"(?:^---\s*\n+)?^## [^\n]*Project Initialization Checklist.*?(?=^## Project Overview)", "", txt, flags=re.S | re.M)
+p.write_text(txt, "utf-8")
+PY
+printf '# Orphan Note\n\nUnlinked page.\n' > "$WORKDIR/doc/orphan.md"
+set +e
+# shellcheck disable=SC2034  # hyg_fail_out is consumed via eval inside check()
+hyg_fail_out="$(cd "$WORKDIR" && pre-commit run check-wiki-hygiene --all-files 2>&1)"
+hyg_fail_rc=$?
+set -e
+check "check-wiki-hygiene fails after checklist removal with placeholders/orphan" "[[ $hyg_fail_rc -ne 0 ]]"
+check "check-wiki-hygiene flags README TODO placeholder" "grep -q 'TODO: one-paragraph description' <<<\"\$hyg_fail_out\""
+check "check-wiki-hygiene flags [YYYY-MM-DD] log heading" "grep -q 'invalid heading' <<<\"\$hyg_fail_out\""
+check "check-wiki-hygiene flags orphan wiki page" "grep -q 'orphan wiki page: doc/orphan.md' <<<\"\$hyg_fail_out\""
+
+# Clean all placeholders, fix log header, and remove orphan -> must pass.
+rm -f "$WORKDIR/doc/orphan.md"
+python3 - "$WORKDIR" <<'PY'
+import pathlib, sys
+w = pathlib.Path(sys.argv[1])
+ag = w / "AGENTS.md"
+ag.write_text(
+    ag.read_text("utf-8")
+      .replace("_State in 2\u20133 sentences what this project does, who uses it, and the headline technology._", "Smoke project.")
+      .replace("**Primary language / runtime:** _TBD_", "**Primary language / runtime:** Bash")
+      .replace("**Package manager:** _TBD_", "**Package manager:** none"),
+    "utf-8",
+)
+(w / "README.md").write_text("# Smoke\n\nReal description.\n", "utf-8")
+(w / "doc/overview.md").write_text("# Overview\n\nReal overview.\n\n- [index](index.md)\n", "utf-8")
+(w / "doc/goals.md").write_text("# Goals\n\n- Real goal.\n\n- [index](index.md)\n", "utf-8")
+(w / "doc/log.md").write_text("# Log\n\n## [2026-12-14] progress | Initialized\n\nDone.\n", "utf-8")
+PY
+set +e
+(cd "$WORKDIR" && pre-commit run check-wiki-hygiene --all-files >/dev/null 2>&1)
+hyg_pass_rc=$?
+set -e
+check "check-wiki-hygiene passes once placeholders and orphans are resolved" "[[ $hyg_pass_rc -eq 0 ]]"
 if (( fail )); then echo "smoke test FAILED"; exit 1; else echo "smoke test passed"; fi

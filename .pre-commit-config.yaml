@@ -47,3 +47,35 @@ repos:
         language: system
         types: [markdown]
         exclude: ^(\.beads|scaffold)/
+
+      - id: check-wiki-hygiene
+        name: check wiki placeholders, log headers, and orphan pages
+        entry: >-
+          python3 -c "import pathlib,re,sys;
+          ag=pathlib.Path('AGENTS.md');
+          sys.exit(0) if (not ag.is_file() or 'Project Initialization Checklist' in ag.read_text('utf-8')) else None;
+          ph=('TODO: one-paragraph description of this project.','TODO: what this project does','TODO: the durable direction','TODO: concrete goals','TODO: replace with the first real log entry.','{{PROJECT_NAME}}','_State in 2\u20133 sentences','**Primary language / runtime:** _TBD_','**Package manager:** _TBD_');
+          errs=[];
+          [errs.append(f'{r}: leftover placeholder {s!r}')
+           for r in ('README.md','AGENTS.md','doc/overview.md','doc/goals.md','doc/status.md','doc/log.md')
+           if (p:=pathlib.Path(r)).is_file()
+           for txt in [re.sub(r'```.*?```','',p.read_text('utf-8'),flags=re.S)]
+           for s in ph if s in txt];
+          lh=re.compile(r'^## \[\d{4}-\d{2}-\d{2}\] (ingest|decision|progress|lint) \| .+$');
+          lg=pathlib.Path('doc/log.md');
+          [errs.append(f'doc/log.md: invalid heading {ln!r}')
+           for ln in (re.sub(r'```.*?```','',lg.read_text('utf-8'),flags=re.S).splitlines() if lg.is_file() else [])
+           if ln.startswith('## ') and not lh.match(ln)];
+          lrx=re.compile(r'```.*?```|(`+)[^\n]+?\1|\[(?:`[^`\n]+`|[^\]\n])+\]\(([^)\s]+)\)',re.S);
+          doc=pathlib.Path('doc');
+          srcs=(list(pathlib.Path('.').glob('*.md'))+list(doc.rglob('*.md'))+([pathlib.Path('external/readme.md')] if pathlib.Path('external/readme.md').is_file() else [])) if doc.is_dir() else [];
+          inb={(md.parent/t.split('#',1)[0].split('?',1)[0]).resolve()
+               for md in srcs for m in lrx.finditer(md.read_text('utf-8'))
+               if (t:=m.group(2)) and not t.startswith(('http://','https://','mailto:','#'))};
+          [errs.append(f'orphan wiki page: {pg}')
+           for pg in (sorted(doc.rglob('*.md')) if doc.is_dir() else [])
+           if pg.resolve()!=(doc/'index.md').resolve() and pg.resolve() not in inb];
+          print('\n'.join(errs),file=sys.stderr) if errs else None;
+          sys.exit(1 if errs else 0)"
+        language: system
+        pass_filenames: false
