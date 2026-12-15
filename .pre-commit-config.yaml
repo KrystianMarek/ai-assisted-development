@@ -75,6 +75,9 @@ repos:
           [errs.append(f'orphan wiki page: {pg}')
            for pg in (sorted(doc.rglob('*.md')) if doc.is_dir() else [])
            if pg.resolve()!=(doc/'index.md').resolve() and pg.resolve() not in inb];
+          ok_root={'README.md','AGENTS.md','AGENTS.engineering.md','CLAUDE.md','THREAT_MODEL.md','CHANGELOG.md','CONTRIBUTING.md','SECURITY.md','LICENSE.md'};
+          [errs.append(f'stray doc outside doc/: {p.name}')
+           for p in sorted(pathlib.Path('.').glob('*.md')) if p.name not in ok_root];
           print('\n'.join(errs),file=sys.stderr) if errs else None;
           sys.exit(1 if errs else 0)"
         language: system

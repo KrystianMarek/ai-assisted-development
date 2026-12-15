@@ -287,6 +287,17 @@ hyg_pass_rc=$?
 set -e
 check "check-wiki-hygiene passes once placeholders and orphans are resolved" "[[ $hyg_pass_rc -eq 0 ]]"
 
+# Stray root-level Markdown doc outside doc/ must be rejected (even if untracked).
+printf '# Done\n\nSummary.\n' > "$WORKDIR/TASK_COMPLETION.md"
+set +e
+# shellcheck disable=SC2034  # hyg_stray_out is consumed via eval inside check()
+hyg_stray_out="$(cd "$WORKDIR" && pre-commit run check-wiki-hygiene --all-files 2>&1)"
+hyg_stray_rc=$?
+set -e
+check "check-wiki-hygiene rejects stray root doc TASK_COMPLETION.md" "[[ $hyg_stray_rc -ne 0 ]]"
+check "check-wiki-hygiene reports stray doc name" "grep -q 'stray doc outside doc/: TASK_COMPLETION.md' <<<\"\$hyg_stray_out\""
+rm -f "$WORKDIR/TASK_COMPLETION.md"
+
 # Scenario 8: .worktrees/ is git-ignored and check-worktree-location rejects
 # linked worktrees outside PROJECT_GIT_ROOT/.worktrees/.
 check ".gitignore ignores .worktrees/ entries" "git -C '$WORKDIR' check-ignore -q .worktrees/feature-a"
