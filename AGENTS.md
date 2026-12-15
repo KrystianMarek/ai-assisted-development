@@ -263,7 +263,7 @@ bd ready --plain                   # Plain numbered list instead of tree
 bd ready --explain                 # Show why each issue is ready or blocked
 
 # Worktrees (see "Multi-Agent Development" below)
-bd worktree create <branch-name>   # creates ./<branch-name>, auto-gitignored
+bd worktree create .worktrees/<branch-name> --branch <branch-name>
 bd worktree list
 bd worktree info                   # info about the current worktree
 
@@ -362,22 +362,22 @@ This project **embraces git worktrees** to enable parallel agent work on indepen
 ### Workflow
 
 1. **Claim the ticket first** — `bd update <id> --claim` is atomic and prevents two agents grabbing the same issue.
-2. **Create a worktree for the epic:**
+2. **Create a worktree under `.worktrees/`** (git-ignored at `<PROJECT_GIT_ROOT>/.worktrees/`):
    ```bash
-   bd worktree create <branch-name>
-   # or:  bd worktree create <branch-name> --branch <different-branch>
+   bd worktree create .worktrees/<branch-name> --branch <branch-name>
    ```
-   This provisions an isolated checkout at `./<branch-name>/` on a new branch. bd auto-appends the path to `.gitignore` if it lands inside the repo root. The worktree automatically shares the same beads database as the main repo.
-3. **Work inside the worktree** — `cd <branch-name>` and proceed normally (tests, commits, pushes all scope to the worktree's branch).
+   This provisions an isolated checkout at `<PROJECT_GIT_ROOT>/.worktrees/<branch-name>/` without dirtying `.gitignore` with one-off branch entries, and shares the same beads database automatically.
+3. **Work inside the worktree** — `cd .worktrees/<branch-name>` and proceed normally (tests, commits, pushes all scope to the worktree's branch).
 4. **Cross-link the worktree branch and the ticket** — include the ticket ID in commit messages and the MR description; label the ticket with the MR URL at session end (see Landing the Plane below).
 5. **Tear down on merge** — after the MR lands, remove the worktree (bd adds safety checks over raw `git worktree remove`):
    ```bash
-   bd worktree remove <branch-name>
+   bd worktree remove .worktrees/<branch-name> --merged-into main
    git branch -d <branch-name>
    ```
 
 ### Rules
 
+- **All worktrees live under `<PROJECT_GIT_ROOT>/.worktrees/`.** Never create worktrees at the repository root or add one-off worktree paths to `.gitignore` (enforced by `check-worktree-location` in `.pre-commit-config.yaml`).
 - **One ticket ↔ one worktree.** Two agents MUST NOT share a worktree; claims prevent ticket collisions, worktrees prevent code collisions.
 - **Never cross-edit from the main checkout while an agent is working in a worktree** — that re-creates the collision worktrees are meant to prevent.
 - **Every worktree eventually merges or gets removed.** Stale worktrees accumulate and confuse future agents; treat abandoned worktrees as follow-up tickets, not carry-over state.

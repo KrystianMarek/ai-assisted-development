@@ -286,4 +286,27 @@ set +e
 hyg_pass_rc=$?
 set -e
 check "check-wiki-hygiene passes once placeholders and orphans are resolved" "[[ $hyg_pass_rc -eq 0 ]]"
+
+# Scenario 8: .worktrees/ is git-ignored and check-worktree-location rejects
+# linked worktrees outside PROJECT_GIT_ROOT/.worktrees/.
+check ".gitignore ignores .worktrees/ entries" "git -C '$WORKDIR' check-ignore -q .worktrees/feature-a"
+git -C "$WORKDIR" add -A
+git -C "$WORKDIR" commit -q --no-verify -m "Clean wiki placeholders for worktree test"
+git -C "$WORKDIR" worktree add -q -b wt-good "$WORKDIR/.worktrees/wt-good" HEAD
+set +e
+(cd "$WORKDIR" && pre-commit run check-worktree-location --all-files >/dev/null 2>&1)
+wt_good_rc=$?
+set -e
+check "check-worktree-location allows worktree under .worktrees/" "[[ $wt_good_rc -eq 0 ]]"
+git -C "$WORKDIR" worktree add -q -b wt-bad "$WORKDIR/wt-bad" HEAD
+set +e
+# shellcheck disable=SC2034  # wt_bad_out is consumed via eval inside check()
+wt_bad_out="$(cd "$WORKDIR" && pre-commit run check-worktree-location --all-files 2>&1)"
+wt_bad_rc=$?
+set -e
+check "check-worktree-location rejects root worktree" "[[ $wt_bad_rc -ne 0 ]]"
+check "check-worktree-location names offending path" "grep -q 'worktree outside .worktrees/' <<<\"\$wt_bad_out\""
+git -C "$WORKDIR" worktree remove --force "$WORKDIR/wt-bad"
+git -C "$WORKDIR" worktree remove --force "$WORKDIR/.worktrees/wt-good"
+git -C "$WORKDIR" branch -D wt-bad wt-good >/dev/null
 if (( fail )); then echo "smoke test FAILED"; exit 1; else echo "smoke test passed"; fi

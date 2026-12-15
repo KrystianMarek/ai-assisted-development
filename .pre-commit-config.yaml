@@ -79,3 +79,16 @@ repos:
           sys.exit(1 if errs else 0)"
         language: system
         pass_filenames: false
+
+      - id: check-worktree-location
+        name: check git worktrees live under .worktrees/
+        entry: >-
+          python3 -c "import pathlib,subprocess,sys;
+          out=subprocess.check_output(['git','worktree','list','--porcelain'],text=True);
+          wts=[pathlib.Path(l[9:]).resolve() for l in out.splitlines() if l.startswith('worktree ')];
+          allowed=(wts[0]/'.worktrees').resolve() if wts else None;
+          bad=[w for w in wts[1:] if allowed not in w.parents];
+          print('\n'.join(f'worktree outside .worktrees/: {w} (use: bd worktree create .worktrees/<branch> --branch <branch>)' for w in bad),file=sys.stderr) if bad else None;
+          sys.exit(1 if bad else 0)"
+        language: system
+        pass_filenames: false

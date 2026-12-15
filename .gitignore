@@ -14,5 +14,8 @@
 # Agent conversation memory (per-machine, not shared)
 .remember/
 
+# Agent git worktrees (keep repo root clean; avoid per-branch .gitignore entries)
+.worktrees/
+
 # macOS Finder metadata
 .DS_Store
